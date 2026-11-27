@@ -15,28 +15,57 @@ private const val STUDENT_SUFFIX = "DEMO"
 private const val CHECK_CODE = "示例"
 
 @Composable
-fun InspectionHome(onEnter: () -> Unit, onHistory: () -> Unit = {}) {
+fun InspectionHome(
+    onEnter: (String, String) -> Unit,
+    onHistory: () -> Unit = {}
+) {
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("校园巡检", style = MaterialTheme.typography.headlineMedium)
             Text("实验四 · Compose与网络进阶")
             Text("从网络JSON到任务列表，观察加载、空数据、错误与取消。")
             InspectorNameSettings()
+
+            var equipmentText by remember { mutableStateOf("") }
+            var classroomText by remember { mutableStateOf("") }
+
+            TextField(
+                value = equipmentText,
+                onValueChange = { equipmentText = it },
+                label = { Text("自定义巡检仪器") },
+                modifier = Modifier.fillMaxWidth()
+            )
+            TextField(
+                value = classroomText,
+                onValueChange = { classroomText = it },
+                label = { Text("自定义教室") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
             OutlinedButton(onClick = onHistory, modifier = Modifier.testTag("openHistory")) {
                 Text("本机巡检历史")
             }
-            Button(onClick = onEnter, modifier = Modifier.testTag("enter")) { Text("进入任务页") }
+            // 点击时把两个输入值传给下一页
+            Button(
+                onClick = { onEnter(equipmentText, classroomText) },
+                modifier = Modifier.testTag("enter")
+            ) {
+                Text("进入任务页")
+            }
         }
     }
 }
+
 
 @Composable
 fun InspectionScreen(
     controller: InspectionController,
     onBack: () -> Unit,
     recordDao: InspectionRecordDao? = null,
+    customEquipment: String,
+    customClassroom: String
 ) {
-    val recordTask = rememberRecordInspection(recordDao)
+    val recordTask = rememberRecordInspection(recordDao, customEquipment, customClassroom)
     val context = LocalContext.current.applicationContext
     val inspectorName by remember(context) {
         InspectorNameStore.observe(context)

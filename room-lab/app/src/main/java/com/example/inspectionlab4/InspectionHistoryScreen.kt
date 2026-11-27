@@ -16,7 +16,11 @@ import java.text.DateFormat
 import java.util.Date
 
 @Composable
-fun rememberRecordInspection(dao: InspectionRecordDao?): ((InspectionTask) -> Unit)? {
+fun rememberRecordInspection(
+    dao: InspectionRecordDao?,
+    customEquipment: String,
+    customClassroom: String
+): ((InspectionTask) -> Unit)? {
     if (dao == null) return null
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
@@ -37,6 +41,9 @@ fun rememberRecordInspection(dao: InspectionRecordDao?): ((InspectionTask) -> Un
                     deviceName = task.deviceName,
                     location = task.location,
                     inspectorName = name,
+                    equipmentName = customEquipment,
+                    classroomName = customClassroom,
+                    recordedAt = System.currentTimeMillis()
                 ))
                 message = "已保存巡检记录"
             } catch (cancelled: CancellationException) {
@@ -48,10 +55,11 @@ fun rememberRecordInspection(dao: InspectionRecordDao?): ((InspectionTask) -> Un
     }
 }
 
+
 @Composable
 fun InspectionHistoryScreen(dao: InspectionRecordDao, onBack: () -> Unit) {
     val records by remember(dao) { dao.observeAll() }.collectAsState(initial = null)
-    val recordTask = rememberRecordInspection(dao)
+    val recordTask = rememberRecordInspection(dao, "演示仪器", "演示教室")
     val demoTask = InspectionTask("A203-DEMO", "投影仪", "A203 实验室", "待巡检")
 
     Surface(Modifier.fillMaxSize()) {
@@ -78,6 +86,8 @@ fun InspectionHistoryScreen(dao: InspectionRecordDao, onBack: () -> Unit) {
                                 Column(Modifier.padding(12.dp)) {
                                     Text("#${record.id}  ${record.deviceName}", style = MaterialTheme.typography.titleMedium)
                                     Text("${record.taskId} · ${record.location} · ${record.inspectorName}")
+                                    Text("自定义仪器：${record.equipmentName}")
+                                    Text("自定义教室：${record.classroomName}")
                                     Text(DateFormat.getDateTimeInstance().format(Date(record.recordedAt)))
                                 }
                             }

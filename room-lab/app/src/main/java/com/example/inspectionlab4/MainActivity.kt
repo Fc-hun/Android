@@ -29,6 +29,8 @@ class MainActivity : ComponentActivity() {
 fun InspectionApp(recordDao: InspectionRecordDao) {
     var inTaskPage by remember { mutableStateOf(false) }
     var inHistoryPage by remember { mutableStateOf(false) }
+    var customEquipment by remember { mutableStateOf("") }
+    var customClassroom by remember { mutableStateOf("") }
     if (inHistoryPage) {
         BackHandler { inHistoryPage = false }
         InspectionHistoryScreen(recordDao, onBack = { inHistoryPage = false })
@@ -36,8 +38,21 @@ fun InspectionApp(recordDao: InspectionRecordDao) {
         val scope = rememberCoroutineScope()
         val controller = remember(scope) { InspectionController(scope) }
         BackHandler { inTaskPage = false }
-        InspectionScreen(controller, onBack = { inTaskPage = false }, recordDao = recordDao)
+        InspectionScreen(
+            controller,
+            onBack = { inTaskPage = false },
+            recordDao = recordDao,
+            customEquipment = customEquipment,
+            customClassroom = customClassroom
+        )
     } else {
-        InspectionHome(onEnter = { inTaskPage = true }, onHistory = { inHistoryPage = true })
+        InspectionHome(
+            onEnter = { equip, room ->
+                customEquipment = equip
+                customClassroom = room
+                inTaskPage = true
+            },
+            onHistory = { inHistoryPage = true }
+        )
     }
 }

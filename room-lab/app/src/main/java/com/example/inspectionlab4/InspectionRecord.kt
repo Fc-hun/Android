@@ -11,5 +11,7 @@ data class InspectionRecord(
     val location: String,
     val inspectorName: String,
     val recordedAt: Long = System.currentTimeMillis(),
+    val equipmentName: String="",
+    val classroomName: String="",
 )
 
